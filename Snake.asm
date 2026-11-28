@@ -62,9 +62,9 @@ bottomBorder:
 leftBorder:
 
 	sw $t2, 0($t0)
-	addi $t0, $t0, 256
+	addi $t0, $t0, 256		#print limits of border
 	addi $t1, $t1, -1
-	bnez $t1, leftBorder
+	bnez $t1, leftBorder	
 	
 	la $t0, frameBuffer
 	addi $t0, $t0, 508
@@ -73,7 +73,7 @@ leftBorder:
 rightBorder:
 
 	sw $t2, 0($t0)
-	addi $t0, $t0, 256
+	addi $t0, $t0, 256		#print limits of border
 	addi $t1, $t1, -1
 	bnez $t1, rightBorder
 	
@@ -106,7 +106,7 @@ gameUpdateLoop:
 moveUp:
 
 	lw $t0, yVel
-	beq $t0, 1, moveDown
+	beq $t0, 1, moveDown		#prevents down movement
 
 	lw $s3 snakeUp		#direction of snake
 	add $a0, $s3, $zero 	#direction of snake goes up
@@ -119,7 +119,7 @@ moveUp:
 
 moveDown:
 	lw $t0, yVel
-	beq $t0, -1, moveUp
+	beq $t0, -1, moveUp		#prevents up movement
 
 	lw $s3, snakeDown
 	add $a0, $s3, $zero
@@ -132,7 +132,7 @@ moveDown:
 moveRight:
 
 	lw $t0, xVel
-	beq $t0, -1, moveLeft
+	beq $t0, -1, moveLeft		#prevents left movement
 
 	lw $s3, snakeRight
 	add $a0, $s3, $zero
@@ -145,7 +145,7 @@ moveRight:
 moveLeft:
 
 	lw $t0, xVel
-	beq $t0, 1, moveRight
+	beq $t0, 1, moveRight		#prevents right movement
 
 	lw $s3, snakeLeft
 	add $a0, $s3, $zero
@@ -160,7 +160,7 @@ exitMoving:
 	
 updateSnake:
 
-	addiu $sp, $sp, -24
+	addiu $sp, $sp, -24		#updates upon where the snake is
 	sw $fp, 0($sp)
 	sw $ra, 4($sp)
 	addiu $fp, $sp, 20
@@ -169,7 +169,7 @@ updateSnake:
 	#Draw Head
 	lw $t0, xPos
 	lw $t1, yPos
-	lw $t2 xConversion
+	lw $t2 xConversion		#loads from array
 	mult $t1, $t2
 	mflo $t3
 	add $t3, $t3, $t0
