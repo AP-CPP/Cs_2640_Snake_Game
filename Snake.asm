@@ -86,7 +86,8 @@ rightBorder:
 	sw $s3, 0($t1)		#draw pixel where the snake is
 	addi $t1, $t1, -256	#set t1 to where the snake is currently
 	sw $s3, 0($t1)		#draw where snake is
-	
+	jal reset_score     #resets the score to 0
+	jal print_score     #prints the score
 	jal drawFood
 	
 gameUpdateLoop:
