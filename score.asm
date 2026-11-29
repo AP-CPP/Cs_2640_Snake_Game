@@ -7,20 +7,27 @@
 
 .data
 scoremeg: .asciiz "Score: "
-score: .word 0
+score: .word 0 #current score
+high: .word 0 #highest score of users
 
 .text	
 main: 
+
+	#reset the score:
+	sw $zero, score
+	jr $ra
 	#Load score in memory
 	lw $t0, score #load the score into temporary memory
 	
-	#Add to score
-	add $t0, $t0,  10 
+	#Add to score by 10
+	addi $t0, $t0,  10 
 	
 	#Save the updated score 
 	sw  $s0, score
+	jr $ra
 	
 	#Print score
+	print:
 	li, $v0, 4
 	la, $a0, scoremeg
 	syscall
@@ -29,10 +36,23 @@ main:
 	li, $v0, 1
 	lw, $a0, score
 	syscall
+	jr $ra
 	
-	#Maybe add a way for previous score to be seen?
-	#Find a way so that it updates in real time?
-		
-	#End
-	    # add jump to main file for game.
+	#Final score 
+	end_score: 
 	
+	#set score to 0 
+	li $v0, 0 
+	#loads the current scor einto t0
+	lw $t0, score
+	#loads the high score into $t1
+	lw $t1, high
+	#is the score is less than or equal to the igh score 
+	ble $t0, $t1, final
+	#if score earned beats the highest score a new one is stores
+	sw $t0, high
+	#Makes it true for a new high score 
+	li $v0, 1
+	
+	final: 
+	jr $ra
