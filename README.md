@@ -1,6 +1,7 @@
 Snake in MIPS Assembly
 
-Goal of our program 
+Goal of our Program:
+
 Creating a simple snake game by integrating a bitmap display (map) and mmio keyboard input to allow the player to interact with the snake. The user will be able to control the snake, enabling it to eat food and grow while trying to avoid crashing into walls or its own body. 
 
 Setup
