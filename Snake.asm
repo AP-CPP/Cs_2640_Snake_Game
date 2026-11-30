@@ -22,7 +22,7 @@ snakeRight:	.word	0x0300ff00	#green pixel right
 snakeLeft:	.word	0x0200ff00	#green pixel left
 xConversion:	.word	64		#x value for converting xPos to bitmap
 yConversion:	.word	4		#y value for converting x, y to bitmap
-direction_tracking_keyboard: .word 1 # using this for storing the direct  which the user inputed with input keys
+direction_tracking_keyboard: .word 1 # using this for storing the direction  which the user inputed with input keys
 termination: .word 0 # used to store state if the snake crashes
 
 
@@ -32,7 +32,7 @@ snake_initialization: # Setting up the board in the display used to redraw game 
 	addi $sp, $sp, -4 # Using the stack ptr and creating room on the stack for the return address
 	sw $ra, 0($sp) # Storing the return address in the base address of the stack this will be rewritten
 
- 	# Next lines will creat the snake, food and boarders
+ 	# Next lines will create the snake, food and boarder
 	li $t0, 50 
 	sw $t0, xPos 
 	
@@ -66,7 +66,7 @@ l1: # This is where the actual clear loop happens
 	sw $t2, 0($t0) # So this is storing the 0x00... into a temporary ptr which is $t0  
 	addi $t0, $t0, 4 # Moving the ptr
 	addi $t1, $t1, -1 # Decrementing the number of total squares left so it start off at 2048 and then with each square being filled in it subtracts the total by 1
-	bnez $t1, l1 continues until all square are black
+	bnez $t1, l1 # Continues until all square are black
 
 	# Being use to indicate the next starting position and loading the color green into t2 for the next label
 	la $t0, frameBuffer 
@@ -132,7 +132,7 @@ rightBorder:
 snake_movement_update: # Is being called by gameLoop which generates each new frame
 	addi $sp, $sp, -4 # Creating room on the stack again
 	sw $ra, 0($sp) # Saving the return address
-	beqz $a0, use_direction # if it is zero then the user didm't input a new keystroke
+	beqz $a0, use_direction # if it is zero then the user didn't input a new keystroke
 	sw $a0, direction_tracking_keyboard # Storing the keystroke which was just entered
 use_direction:
 	lw $t3, direction_tracking_keyboard # Is the last direction which the user inputed and allows the snake to continue in that directions
