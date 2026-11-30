@@ -245,7 +245,9 @@ headNotFood:
 
 	li $t2, 0x00000000		#load gray square
 	beq $t2, $t4, validHeadSquare	#if head location is background branch away
-	
+
+	jal end_score	#saves high score when player loses
+	jal print_game_over		#prints final score when game is over
 	addi $v0, $zero, 10		#exit
 	syscall
 	
