@@ -14,7 +14,7 @@ menu_screen:
     .asciiz "|             2. Quit Game             |\n"
     .asciiz "|       3. Customize Your Snake        |\n"
     .asciiz "|           4. Attributions            |\n"
-    .asciiz "|              5.   ^...^              |\n"
+    .asciiz "|                                      |\n"
     .asciiz "|                                      |\n"
     .asciiz "|                                      |\n"
     .asciiz "*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*\n"
@@ -37,7 +37,7 @@ loop:
 	beq $t0, 2, quit
 	beq $t0, 3, customize
 	beq $t0, 4, attribution
-	#beq $v0, 5, other	placeholder
+
 	
 	animated_str(invalidStr, 1, 150)
 	
@@ -60,7 +60,10 @@ attribution:
 	animated_str(attribution_message, 1, 150)
 	j loop
 
-#other: #placeholder
+
+# The reason why .include files are not at the top is because MARS runs every instruction that comes first which means that it will execute all the instructions in these external files
+# The keyboard input would run before the menu
+# So it would fail because all the return addresses $ra would be zero so it would crash the whole program
 .include "mmio_keyboard.asm"
 .include "Snake.asm"
 .include "score.asm"
