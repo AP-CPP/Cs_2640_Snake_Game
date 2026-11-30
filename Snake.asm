@@ -5,7 +5,7 @@
 #
 
 
-.eqv frameBuffer 0x10040000
+.eqv frameBuffer 0x10040000 # This will be used for the heap alloc in the bitmap display which is the heap
 
 .data 
 
@@ -21,18 +21,19 @@ snakeDown:	.word	0x0100ff00	#green pixel down
 snakeRight:	.word	0x0300ff00	#green pixel right
 snakeLeft:	.word	0x0200ff00	#green pixel left
 xConversion:	.word	64		#x value for converting xPos to bitmap
-yConversion:	.word	4		#y valuce for converting x, y to bitmap
-direction_tracking_keyboard: .word 1
-termination: .word 0
+yConversion:	.word	4		#y value for converting x, y to bitmap
+direction_tracking_keyboard: .word 1 # using this for storing the direct  which the user inputed with input keys
+termination: .word 0 # used to store state if the snake crashes
 
 
 .text
 
-snake_initialization:
-	addi $sp, $sp, -4
-	sw $ra, 0($sp)
-	
-	li $t0, 50
+snake_initialization: # Setting up the board in the display used to redraw game board as well
+	addi $sp, $sp, -4 # Using the stack ptr and creating room on the stack for the return address
+	sw $ra, 0($sp) # Storing the return address in the base address of the stack this will be rewritten
+
+ 	# Next lines will creat the snake, food and boarders
+	li $t0, 50 
 	sw $t0, xPos 
 	
 	li $t0, 27
@@ -46,39 +47,45 @@ snake_initialization:
 	
 	li $t0, 16 
 	sw $t0, foodY
-	
+
+	# Addressing the movement so the snake will start moving up when the usr starts the program and 57 stores if a crash with its self occurred
 	sw $zero, xVel
 	li $t0, -1
 	sw $t0, yVel
 	li $t0, direction_up
 	sw $t0, direction_tracking_keyboard
 	sw $zero, termination
-	
+
+	# Loading the pixels into mem with and removing any previous state the display was in and the 0x000... is being use to set all the squares to black
 	li $t0, frameBuffer
 	li $t1, 2048
 	li $t2, 0x00000000
-	
-l1:
-	sw $t2, 0 ($t0)
-	addi $t0, $t0, 4
-	addi $t1, $t1, -1
-	bnez $t1, l1
-	
-	la $t0, frameBuffer
+
+
+l1: # This is where the actual clear loop happens
+	sw $t2, 0($t0) # So this is storing the 0x00... into a temporary ptr which is $t0  
+	addi $t0, $t0, 4 # Moving the ptr
+	addi $t1, $t1, -1 # Decrementing the number of total squares left so it start off at 2048 and then with each square being filled in it subtracts the total by 1
+	bnez $t1, l1 continues until all square are black
+
+	# Being use to indicate the next starting position and loading the color green into t2 for the next label
+	la $t0, frameBuffer 
 	addi $t1, $zero, 64
 	li $t2, 0x0000FF00
 	
 topBorder:
-
-	sw $t2, 0($t0)
-	addi $t0, $t0, 4
-	addi $t1, $t1, -1
-	bnez $t1, topBorder
 	
+	sw $t2, 0($t0) # Setting the square to green
+	addi $t0, $t0, 4 # Moving to the right by one square
+	addi $t1, $t1, -1 # Decrementing total squares by 1
+	bnez $t1, topBorder # Checking if any square remain that are supposed to be colored green 
+
+	# Similar to previous label where this is being used to setup the next label 
 	la $t0, frameBuffer
 	addi $t0, $t0, 7936	#set pixelt to near bottom left
 	addi $t1, $zero, 64
-	
+
+# Same process as previous two labels
 bottomBorder:
 
 	sw $t2, 0($t0)
@@ -122,18 +129,21 @@ rightBorder:
 	lw $ra, 0($sp)
 	addi $sp, $sp, 4
 	jr $ra
-snake_movement_update:
-	addi $sp, $sp, -4
-	sw $ra, 0($sp)
-	beqz $a0, use_direction
-	sw $a0, direction_tracking_keyboard
+snake_movement_update: # Is being called by gameLoop which generates each new frame
+	addi $sp, $sp, -4 # Creating room on the stack again
+	sw $ra, 0($sp) # Saving the return address
+	beqz $a0, use_direction # if it is zero then the user didm't input a new keystroke
+	sw $a0, direction_tracking_keyboard # Storing the keystroke which was just entered
 use_direction:
-	lw $t3, direction_tracking_keyboard
-	
+	lw $t3, direction_tracking_keyboard # Is the last direction which the user inputed and allows the snake to continue in that directions
+
+	# Self explanatory however this are being import from macros
 	beq $t3, direction_right, moveRight
 	beq $t3, direction_left, moveLeft
 	beq $t3, direction_up, moveUp
 	beq $t3, direction_down, moveDown
+
+# Next few labels are used for movement and checking collision
 moveUp:
 
 	lw $t0, yVel
@@ -191,13 +201,14 @@ exitMoving:
 	lw $ra, 0($sp)
 	addi $sp, $sp, 4
 	jr $ra
-	
+
+# Updating the snake
 updateSnake:
 
-	addiu $sp, $sp, -24		#updates upon where the snake is
+	addiu $sp, $sp, -24		#updates upon where the snake is by creating room on the stack
 	sw $fp, 0($sp)
 	sw $ra, 4($sp)
-	addiu $fp, $sp, 20
+	addiu $fp, $sp, 20 # Using the frame ptr to point at the current place in memory on the stack
 	
 	
 	#Draw Head
@@ -217,7 +228,7 @@ updateSnake:
 	sw $a0, 0($t0)
 	
 	
-	#Velocity
+	#Velocity initialization 
 	lw $t2, snakeUp
 	beq $a0, $t2, setVelocityUp
 	
@@ -230,6 +241,7 @@ updateSnake:
 	lw $t2, snakeRight
 	beq $a0, $t2, setVelocityRight
 
+# Velocity movement are being declared in the next few lines
 setVelocityUp:
 
 	addi $t5, $zero, 0
@@ -264,9 +276,10 @@ setVelocityLeft:
 	
 exitVelocity:
 
-	li $t2, 0x00ff0000
-	bne $t2, $t4, headNotFood
-	
+	li $t2, 0x00ff0000 # Food 
+	bne $t2, $t4, headNotFood # A check to see if there is an empty square or a crash
+
+    # Creating the food and incrementing the score if the food was eaten so the points get increased by 10 and then a new food block appears
 	jal newFood
 	jal drawFood
 	jal increment_score
@@ -277,9 +290,9 @@ headNotFood:
 	li $t2, 0x00000000		#load gray square
 	beq $t2, $t4, validHeadSquare	#if head location is background branch away
 	
-	li $t2, 1
-	sw $t2, termination
-	j exitUpdateSnake
+	li $t2, 1 # Is used if a wall was hit or the snakes body 
+	sw $t2, termination # Ends the current game
+	j exitUpdateSnake # Stops game
 	
 validHeadSquare:
 
