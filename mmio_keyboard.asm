@@ -39,6 +39,7 @@ up:
 down: 
 	li $v0, direction_down
 	jr $ra
+# Error handling for keys that aren't aswd
 menu_return:
 	li $v0, 0
 	jr $ra
