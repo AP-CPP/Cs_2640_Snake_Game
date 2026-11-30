@@ -236,6 +236,9 @@ exitVelocity:
 	
 	jal newFood
 	jal drawFood
+
+	jal add_score 
+    jal print_score
 	j exitUpdateSnake
 	
 headNotFood:
