@@ -13,10 +13,12 @@ score: .word 0 #current score
 high: .word 0 #highest score of users
 
 .text
+# Used to update the score when the snake eats a food block by 10 points and then falls through into the print out label instead of jumping somewhere else
 increment_score: 
 	lw $t0, score
 	addi $t0, $t0, 10
 	sw $t0, score
+# Printing out the score on a new line each time and when the game is over
 print_out_score: 
 	li $v0, 4
 	la $a0, scoremeg
@@ -30,7 +32,8 @@ print_out_score:
 	syscall
 	
 	jr $ra
-	
+
+# Called when the player has beaten their old score which then is saved for future reference and is called at game over
 high_score:
 	lw $t0, score
 	lw $t1,high 
@@ -39,6 +42,7 @@ high_score:
 	li $v0, 4
 	la $a0, new_high_score
 	syscall
+# Prints out the new hight score
 print_high_score:
 	li $v0, 4
 	la $a0, high_score_meg
@@ -49,6 +53,7 @@ print_high_score:
 	li $a0, 10
 	syscall 
 	jr $ra
+# Is used to set the score to zero at the start of a new game but the high score is not affected
 reset_score:
 	sw $zero, score
 	jr $ra
