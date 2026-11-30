@@ -1,13 +1,16 @@
 #  Bishop Avila, Simon Ho, Andrew Pahomi, Alexander Pedro
 # Course CS2640
 # Date 11-14-2026
-# Final Project Frame v1.0.7
+# Final Project Frame v1.0.8
 #
+
+
+.eqv frameBuffer 0x10040000
+
 .data 
 
-frameBuffer:	.space 0x80000		#512 wide by 256 length pixels
 xVel:		.word	0		#x velocity start 0
-yVel:		.word	0		#y velocity start 0
+yVel:		.word	-1		#y velocity start 0
 xPos:		.word	50		#x position
 yPos:		.word	27		#y position
 tail:		.word	7624		#tail location
@@ -19,15 +22,42 @@ snakeRight:	.word	0x0300ff00	#green pixel right
 snakeLeft:	.word	0x0200ff00	#green pixel left
 xConversion:	.word	64		#x value for converting xPos to bitmap
 yConversion:	.word	4		#y valuce for converting x, y to bitmap
+direction_tracking_keyboard: .word 1
+termination: .word 0
+
 
 .text
-main:
 
-#draw boerder of screen
-
-	la 	$t0, frameBuffer	# load frame buffer addres
-	li 	$t1, 8192		# save 512*256 pixels
-	li 	$t2, 0x00000000		# load light gray color
+snake_initialization:
+	addi $sp, $sp, -4
+	sw $ra, 0($sp)
+	
+	li $t0, 50
+	sw $t0, xPos 
+	
+	li $t0, 27
+	sw $t0, yPos
+	
+	li $t0, 7624
+	sw $t0, tail
+	
+	li $t0, 32
+	sw $t0, foodX
+	
+	li $t0, 16 
+	sw $t0, foodY
+	
+	sw $zero, xVel
+	li $t0, -1
+	sw $t0, yVel
+	li $t0, direction_up
+	sw $t0, direction_tracking_keyboard
+	sw $zero, termination
+	
+	li $t0, frameBuffer
+	li $t1, 2048
+	li $t2, 0x00000000
+	
 l1:
 	sw $t2, 0 ($t0)
 	addi $t0, $t0, 4
@@ -57,7 +87,7 @@ bottomBorder:
 	bnez $t1, bottomBorder
 	
 	la $t0, frameBuffer
-	addi $t1, $zero, 256	#length of column t1 = 512
+	addi $t1, $zero, 32	#length of column t1 = 512
 	
 leftBorder:
 
@@ -67,8 +97,8 @@ leftBorder:
 	bnez $t1, leftBorder	
 	
 	la $t0, frameBuffer
-	addi $t0, $t0, 508
-	addi $t1, $zero, 255
+	addi $t0, $t0, 252
+	addi $t1, $zero, 32
 	
 rightBorder:
 
@@ -86,24 +116,24 @@ rightBorder:
 	sw $s3, 0($t1)		#draw pixel where the snake is
 	addi $t1, $t1, -256	#set t1 to where the snake is currently
 	sw $s3, 0($t1)		#draw where snake is
-	jal reset_score     #resets the score to 0
-	jal print_score     #prints the score
+	
 	jal drawFood
 	
-gameUpdateLoop:
-
-	lw $t3, 0xffff0004	#keyboard input
+	lw $ra, 0($sp)
+	addi $sp, $sp, 4
+	jr $ra
+snake_movement_update:
+	addi $sp, $sp, -4
+	sw $ra, 0($sp)
+	beqz $a0, use_direction
+	sw $a0, direction_tracking_keyboard
+use_direction:
+	lw $t3, direction_tracking_keyboard
 	
-	addi $v0, $zero, 32	#syscall sleep
-	addi $a0, $zero, 70 	#adds miliseconds
-	syscall
-	
-	beq $t3, 100, moveRight		#key D goes right
-	beq $t3, 97, moveLeft		#key A goes left
-	beq $t3, 119, moveUp		#key W goes up
-	beq $t3, 115, moveDown		#key S goes down
-	beq $t3, 0, moveUp		#start game pressing up
-	
+	beq $t3, direction_right, moveRight
+	beq $t3, direction_left, moveLeft
+	beq $t3, direction_up, moveUp
+	beq $t3, direction_down, moveDown
 moveUp:
 
 	lw $t0, yVel
@@ -157,7 +187,10 @@ moveLeft:
 	j exitMoving
 	
 exitMoving:
-	j gameUpdateLoop
+	lw $v0, termination
+	lw $ra, 0($sp)
+	addi $sp, $sp, 4
+	jr $ra
 	
 updateSnake:
 
@@ -223,7 +256,7 @@ setVelocityRight:
 
 setVelocityLeft:
 
-		addi $t5, $zero, -1
+	addi $t5, $zero, -1
 	addi $t6, $zero, 0
 	sw $t5, xVel
 	sw $t6, yVel
@@ -236,20 +269,17 @@ exitVelocity:
 	
 	jal newFood
 	jal drawFood
-
-	jal add_score 
-    jal print_score
+	jal increment_score
 	j exitUpdateSnake
 	
 headNotFood:
 
 	li $t2, 0x00000000		#load gray square
 	beq $t2, $t4, validHeadSquare	#if head location is background branch away
-
-	jal end_score	#saves high score when player loses
-	jal print_game_over		#prints final score when game is over
-	addi $v0, $zero, 10		#exit
-	syscall
+	
+	li $t2, 1
+	sw $t2, termination
+	j exitUpdateSnake
 	
 validHeadSquare:
 
@@ -344,7 +374,7 @@ drawFood:
 	mult $t3, $t2
 	mflo $t0
 	
-	la $t1, frameBuffer
+	li $t1, frameBuffer
 	add $t0, $t1, $t0
 	li $t4, 0x00ff0000
 	sw $t4, 0($t0)
@@ -388,6 +418,7 @@ redoRandom:
 	
 	li $t6, 0x00000000
 	beq $t5, $t6, goodFood
+	j redoRandom
 	
 goodFood:
 	sw $t1, foodX

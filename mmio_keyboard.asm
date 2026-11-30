@@ -1,9 +1,9 @@
 # Bishop Avila, Simon Ho, Andrew Pahomi, Alexander Pedro
 # Course CS2640
 # Date 11-15-2026
-# Keyboard and MMIO Link for Final Project v1.0.0
-.data
+# Keyboard and MMIO Link for Final Project v1.0.4
 
+.data
 .text
 keyboard_input:
 	li $t0,  0xffff0000 # According to the help in the MMIO detecting keystrokes are stored in 
@@ -12,24 +12,33 @@ keyboard_input:
 		           # which will be checked with a bitwise op
 	lw $t1, 0($t0) # Getting the status of the MMIO  will be loading 
 	andi $t1, $t1, 1 # Comparing the bits to one in order to check if the ready bit is one or zero
-	beqz $t1, menu_return # If the bit was zero then it will branch to the return menu
+	beqz $t1, menu_return # If the bit was zero then it will branch to na_in since it did not detected any input
 	
 	lw $t2, 4($t0)
-	andi # Will be completed later
-	# Will add caps error checking and any other checks for MMIO 
+	andi $t2, $t2, 0xFF
+	blt $t2, 65, check_input
+	bgt $t2, 90, check_input
+	addi $t2, $t2, 32		# Caps error checking and any other checks for MMIO 
 	
+check_input:
 	# Using the ascii values for aswd
 	beq $t2, 100, right 
 	beq $t2, 97, left
 	beq $t2, 119, up
 	beq $t2, 115, down
+	j menu_return
 right:
-	# Move right macro will be implemented to call here
+	li $v0, direction_right
+	jr $ra
 left:
-	# Move left macro  will be implemented to call here
+	li $v0, direction_left
+	jr $ra
 up:
-	# Move up macro  will be implemented to call here
+	li $v0, direction_up
+	jr $ra
 down: 
-	# Move down macro  will be implemented to call here
+	li $v0, direction_down
+	jr $ra
 menu_return:
-# returing to main 
+	li $v0, 0
+	jr $ra

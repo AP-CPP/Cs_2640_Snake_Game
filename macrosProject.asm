@@ -1,7 +1,12 @@
 # Bishop Avila, Simon Ho, Andrew Pahomi, Alexander Pedro
 # Course CS2640
 # Date 11-10-2026
-# Macro File for Final Project v1.0.0
+# Macro File for Final Project v1.0.3
+.eqv direction_up 1
+.eqv direction_down 2
+.eqv direction_left 3
+.eqv direction_right 4
+
 .macro animated_str (%str, %count, %time_delay) # Creating 3 parameters which will be taken in
 	# Time delay is inputed in milliseconds str is the var name and count is inputed as int 
     	la   $t0, %str # Moving the address from the string variable inputed into reg t0 (base address)

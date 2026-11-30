@@ -3,6 +3,7 @@
 # Date 11-10-2026
 # Main Ascii Menu for Final Project v1.0.0
 
+
 .include "macrosProject.asm"
 .data
 menu_screen:
@@ -32,10 +33,10 @@ loop:
 	animated_str(choiceStr, 1, 50)
 	input_int($t0)
 	
-	beq $v0, 1, start
-	beq $v0, 2, quit
-	beq $v0, 3, customize
-	beq $v0, 4, attribution
+	beq $t0, 1, start
+	beq $t0, 2, quit
+	beq $t0, 3, customize
+	beq $t0, 4, attribution
 	#beq $v0, 5, other	placeholder
 	
 	animated_str(invalidStr, 1, 150)
@@ -43,7 +44,7 @@ loop:
 	j loop
 	
 start:
-	# Game start code
+	jal game_loop
 	j loop
 	
 
@@ -59,4 +60,8 @@ attribution:
 	animated_str(attribution_message, 1, 150)
 	j loop
 
-#other:	#placeholder
+#other: #placeholder
+.include "mmio_keyboard.asm"
+.include "Snake.asm"
+.include "score.asm"
+.include "gameLoop.asm"
