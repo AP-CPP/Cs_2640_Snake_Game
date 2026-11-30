@@ -16,10 +16,10 @@ yPos:		.word	27		#y position
 tail:		.word	7624		#tail location
 foodX:		.word	32		#food x
 foodY:		.word	16		#food y
-snakeUp:	.word	0x0000ff00	#green pixel up
-snakeDown:	.word	0x0100ff00	#green pixel down
-snakeRight:	.word	0x0300ff00	#green pixel right
-snakeLeft:	.word	0x0200ff00	#green pixel left
+snakeUp:	.word	0x0000ff00	#green pixel up top byte 01
+snakeDown:	.word	0x0100ff00	#green pixel down top byte 02
+snakeRight:	.word	0x0300ff00	#green pixel right top byte 03
+snakeLeft:	.word	0x0200ff00	#green pixel left top byte 04
 xConversion:	.word	64		#x value for converting xPos to bitmap
 yConversion:	.word	4		#y value for converting x, y to bitmap
 direction_tracking_keyboard: .word 1 # using this for storing the direction  which the user inputed with input keys
@@ -32,14 +32,14 @@ snake_initialization: # Setting up the board in the display used to redraw game 
 	addi $sp, $sp, -4 # Using the stack ptr and creating room on the stack for the return address
 	sw $ra, 0($sp) # Storing the return address in the base address of the stack this will be rewritten
 
- 	# Next lines will create the snake, food and boarder
+ 	# Next lines will create the snake, food and border
 	li $t0, 50 
 	sw $t0, xPos 
 	
 	li $t0, 27
 	sw $t0, yPos
 	
-	li $t0, 7624
+	li $t0, 7624 # Represents the 29 rows and 50 columns
 	sw $t0, tail
 	
 	li $t0, 32
@@ -58,7 +58,7 @@ snake_initialization: # Setting up the board in the display used to redraw game 
 
 	# Loading the pixels into mem with and removing any previous state the display was in and the 0x000... is being use to set all the squares to black
 	li $t0, frameBuffer
-	li $t1, 2048
+	li $t1, 2048 # Calculated by 64x32 
 	li $t2, 0x00000000
 
 
@@ -82,8 +82,8 @@ topBorder:
 
 	# Similar to previous label where this is being used to setup the next label 
 	la $t0, frameBuffer
-	addi $t0, $t0, 7936	#set pixelt to near bottom left
-	addi $t1, $zero, 64
+	addi $t0, $t0, 7936	#set pixelt to near bottom left its a row of 31 which is the bottom row
+	addi $t1, $zero, 64 
 
 # Same process as previous two labels
 bottomBorder:
@@ -94,17 +94,17 @@ bottomBorder:
 	bnez $t1, bottomBorder
 	
 	la $t0, frameBuffer
-	addi $t1, $zero, 32	#length of column t1 = 512
+	addi $t1, $zero, 32	# 32 rows
 	
 leftBorder:
 
 	sw $t2, 0($t0)
-	addi $t0, $t0, 256		#print limits of border
+	addi $t0, $t0, 256		#print limits of border and is the same amount of bytes
 	addi $t1, $t1, -1
 	bnez $t1, leftBorder	
 	
 	la $t0, frameBuffer
-	addi $t0, $t0, 252
+	addi $t0, $t0, 252 # This is the column and rows so 63 x 4
 	addi $t1, $zero, 32
 	
 rightBorder:
@@ -196,8 +196,8 @@ moveLeft:
 	
 	j exitMoving
 	
-exitMoving:
-	lw $v0, termination
+exitMoving: # Using this to check if the snake crashed and if it did it will return
+	lw $v0, termination 
 	lw $ra, 0($sp)
 	addi $sp, $sp, 4
 	jr $ra
@@ -206,13 +206,13 @@ exitMoving:
 updateSnake:
 
 	addiu $sp, $sp, -24		#updates upon where the snake is by creating room on the stack
-	sw $fp, 0($sp)
+	sw $fp, 0($sp) # Saving both the frame and return address
 	sw $ra, 4($sp)
 	addiu $fp, $sp, 20 # Using the frame ptr to point at the current place in memory on the stack
 	
 	
-	#Draw Head
-	lw $t0, xPos
+	#Draw Head offset which is calculated by (yPos * 64 + xPos) * 4
+	lw $t0, xPos # Save whats on the square before drawing the snake
 	lw $t1, yPos
 	lw $t2 xConversion		#loads from array
 	mult $t1, $t2
@@ -301,8 +301,8 @@ validHeadSquare:
 	la $t1, frameBuffer
 	add $t2, $t0, $t1
 	li $t3, 0x00000000
-	lw $t4, 0($t2)
-	sw $t3, 0($t2)
+	lw $t4, 0($t2) # This is the tails color which helps determine where the body will go
+	sw $t3, 0($t2) 
 	
 	#update new tail
 	lw $t5, snakeUp
@@ -398,30 +398,30 @@ drawFood:
 	jr $ra
 	
 	
-newFood:
-	addiu $sp, $sp, -24
-	sw $fp, 0($sp)
+newFood: # Used for creating a new random food square on the board
+	addiu $sp, $sp, -24 # Again creating space on the stack
+	sw $fp, 0($sp) # Old frame pointer
 	sw $ra, 4($sp)
-	addiu $fp, $sp, 20
+	addiu $fp, $sp, 20 # Pointing the to the frame at where it is on the stack
 	
-redoRandom:
-	li $v0, 42
-	li $a0, 0
+redoRandom: # Is used to check random squares for the food block
+	li $v0, 42 # used for random number
+	li $a0, 0 
 	li $a1, 62		#food spawns between x = 0 - 62 
 	syscall
-	addi $t1, $a0, 1
+	addi $t1, $a0, 1 # Ensuring that it spawns inside the border
 	
 	li $v0, 42
 	li $a0, 0
-	li $a1, 30		#food spawns beteen y = 1 -  30
+	li $a1, 30		#food spawns between y = 1 -  30
 	syscall
 	addi $t2, $a0, 1
 	
-	lw $t3, xConversion
+	lw $t3, xConversion # Is 64 squares per row 
 	mult $t2, $t3
 	mflo $t4
 	add $t4, $t4, $t1
-	lw $t3, yConversion
+	lw $t3, yConversion # 4 bytes per square
 	mult $t3, $t4
 	mflo $t4
 	
@@ -433,12 +433,12 @@ redoRandom:
 	beq $t5, $t6, goodFood
 	j redoRandom
 	
-goodFood:
-	sw $t1, foodX
+goodFood: # Finding any empty square for the food block
+	sw $t1, foodX # Saving the food column and row
 	sw $t2, foodY
 	
-	lw $ra, 4($sp)
+	lw $ra, 4($sp) # Getting the return address and old frame pointer 
 	lw $fp, 0($sp)
-	addiu $sp, $sp, 24
-	jr $ra
+	addiu $sp, $sp, 24 # Releasing the alloced stack space
+	jr $ra # Returing to updatesnake
 	
