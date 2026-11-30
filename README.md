@@ -22,3 +22,12 @@ Once the program has started running, shift over to the MMIO sim and click on th
 The goal of the game is to collect as many red blocks (food) as possible without running into the borders or colliding with yourself
 
 Photo guide
+<img width="1849" height="1135" alt="Step_1" src="https://github.com/user-attachments/assets/7ee0ea38-cc5e-4daa-997b-f0394a924127" />
+<img width="1849" height="1135" alt="Step_2" src="https://github.com/user-attachments/assets/1dd287ae-1202-4202-b280-80d7d2fd604b" />
+<img width="1849" height="1135" alt="Step_3" src="https://github.com/user-attachments/assets/3ea912b4-dd89-4d7e-a3df-7dacbeaf6b19" />
+<img width="1849" height="1135" alt="Step_4" src="https://github.com/user-attachments/assets/96c876ca-e83c-4d61-8a6b-c2ec14a7ba86" />
+<img width="1849" height="1135" alt="Step-5" src="https://github.com/user-attachments/assets/fe4bd178-92cf-457b-a986-2a695f965ea7" />
+
+
+https://github.com/user-attachments/assets/2ccabe22-f897-407e-8661-eb5aeca9d742
+
