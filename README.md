@@ -22,10 +22,15 @@ Once the program has started running, shift over to the MMIO sim and click on th
 The goal of the game is to collect as many red blocks (food) as possible without running into the borders or colliding with yourself
 Concepts were learned from these videos alongside the lectures in class
 https://www.youtube.com/watch?v=k0vSvJB8k3I&list=PLbocrCqD3FS60CqO9L9_VZO3P7QlMIR7v&index=16 
+
 https://www.youtube.com/watch?v=A34tNyoWL2w 
+
 https://www.youtube.com/watch?v=Wyx5wUXG-i0
+
 https://cim.mcgill.ca/~langer/273/20-slides.pdf
+
 https://asm-editor.specy.app/learn/courses/mips/talking-to-the-outside-world/the-bitmap-display-and-the-keyboard
+
 Photo guide
 <img width="1849" height="1135" alt="Step_1" src="https://github.com/user-attachments/assets/7ee0ea38-cc5e-4daa-997b-f0394a924127" />
 <img width="1849" height="1135" alt="Step_2" src="https://github.com/user-attachments/assets/1dd287ae-1202-4202-b280-80d7d2fd604b" />
