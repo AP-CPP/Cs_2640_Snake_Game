@@ -20,6 +20,7 @@ To play the game, type 1 in the I/O window and press Enter
 To exit the game, type 2 in the I/O window and press Enter
 Once the program has started running, shift over to the MMIO sim and click on the lower box to move the snake with W, A, S, and D
 The goal of the game is to collect as many red blocks (food) as possible without running into the borders or colliding with yourself
+
 Concepts were learned from these videos alongside the lectures in class
 
 https://www.youtube.com/watch?v=k0vSvJB8k3I&list=PLbocrCqD3FS60CqO9L9_VZO3P7QlMIR7v&index=16 
